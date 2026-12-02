@@ -75,6 +75,15 @@
       free.position.set(pivot.x + sph.r * Math.sin(sph.ph) * Math.sin(sph.th), pivot.y + sph.r * Math.cos(sph.ph), pivot.z + sph.r * Math.sin(sph.ph) * Math.cos(sph.th));
       free.lookAt(pivot);
     }
+    var camTop = -1e9; tp.concat(sp).forEach(function (p) { camTop = Math.max(camTop, p.y); });
+    var roof = [], roofSpan = ext * 0.8;
+    probe.pose(0); scene.updateMatrixWorld(true);
+    scene.traverse(function (o) {
+      if (!o.isMesh || o.parent === helpers || helpers.children.indexOf(o.parent) >= 0) return;
+      var b = new T.Box3().setFromObject(o), sz = b.getSize(new T.Vector3());
+      if (b.min.y > camTop && Math.max(sz.x, sz.z) > roofSpan && sz.y < Math.max(sz.x, sz.z) * 0.5) roof.push(o);
+    });
+    if (roof.length) { sph.ph = 0.55; sph.r = ext * 1.6; }
     placeFree();
 
     var mode = 'free', frame = 0, t0 = performance.now(), drag = null, bar = root.querySelector('.pv-bar');
@@ -106,6 +115,7 @@
       if (mode === 'source') { probe.setSource(frame); cam = probe.camera; }
       else if (mode === 'target') { var s = P.TARGET[frame]; setCam(tcam, s); tcam.fov = s.fov; tcam.updateProjectionMatrix(); cam = tcam; }
       helpers.visible = mode === 'free';
+      for (var ri = 0; ri < roof.length; ri++) roof[ri].visible = mode !== 'free';
       renderer.render(scene, cam);
       cur.raf = requestAnimationFrame(loop);
     }

@@ -363,6 +363,38 @@
         position: absolute;
         inset: 0;
       }
+      .tload {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #15161b;
+        color: #9aa0ad;
+        font-size: 13px;
+        z-index: 1;
+      }
+      .tload.off {
+        display: none;
+      }
+      .tload.fail .tspin {
+        display: none;
+      }
+      .tspin {
+        width: 28px;
+        height: 28px;
+        border: 3px solid rgba(255, 255, 255, 0.15);
+        border-top-color: #9aa0ad;
+        border-radius: 50%;
+        animation: tspin 0.9s linear infinite;
+      }
+      @keyframes tspin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
       .tpv .pv-view {
         background: #15161b;
         height: 100% !important;
@@ -1462,7 +1494,7 @@
             <h1><span class="pc">ProxyCam</span>: Extreme-View Video Reshooting with Proxy Representation</h1>
             <div class="auth" id="authors"><a href="https://seonggwanko.github.io/" target="_blank" rel="noopener">Seonggwan Ko</a>, <a href="https://cunjian.github.io/" target="_blank" rel="noopener">Cunjian Chen</a>, <a href="https://ttwong12.github.io/" target="_blank" rel="noopener">Tien-Tsin Wong</a></div>
             <div class="aff" id="affiliations">Monash University</div>
-            <div class="links" id="links"><a class="off" href="#">arXiv</a><a class="on" href="https://github.com/SeonggwanKo/ProxyCam">Code</a><a class="off" href="#">Dataset</a></div>
+            <div class="links" id="links"><a class="on" href="https://arxiv.org/abs/2612.00794">arXiv</a><a class="on" href="https://github.com/SeonggwanKo/ProxyCam">Code</a><a class="off" href="#">Dataset</a></div>
           </header>
           <div class="htldr" id="tldr">
             <div class="txt tldr">
@@ -1478,7 +1510,7 @@
               </figure>
               <figure class="tp">
                 <div class="tl">Proxy representation</div>
-                <video id="tpx" muted loop playsinline preload="auto"></video>
+                <div id="tload" class="tload"><span class="tspin"></span><span id="tloadmsg">Loading 3D proxy…</span></div>
                 <div id="tpv" class="tpv"></div>
                 <div class="thint" id="thint">
                   <svg
@@ -1661,11 +1693,14 @@
           <div class="bibw">
             <button class="copy" id="bibcopy">Copy</button>
             <pre class="bib" id="bibtex-text">
-@article{proxycam,
-  title   = {ProxyCam: Extreme-View Video Reshooting with Proxy Representation},
-  author  = {TBD},
-  journal = {TBD},
-  year    = {TBD}
+@misc{ko2026proxycamextremeviewvideoreshooting,
+      title={ProxyCam: Extreme-View Video Reshooting with Proxy Representation}, 
+      author={Seonggwan Ko and Cunjian Chen and Tien-Tsin Wong},
+      year={2026},
+      eprint={2612.00794},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.00794}, 
 }</pre
             >
           </div>
@@ -2026,9 +2061,9 @@
           true,
         );
       });
-      var TEASER = [{ seq: "t2" }, { seq: "t1" }, { seq: "t3" }],
+      var TEASER = [{ seq: "t2" }, { seq: "t3" }, { seq: "t4", fps: 24 }, { seq: "t6", fps: 24 }, { seq: "t7", fps: 30 }, { seq: "t1" }],
         tcur = 0,
-        tv = { s: $("tsrc"), p: $("tpx"), o: $("tours") };
+        tv = { s: $("tsrc"), o: $("tours") };
       function tgo(i) {
         tcur = (i + TEASER.length) % TEASER.length;
         var it = TEASER[tcur];
@@ -2036,30 +2071,34 @@
           d.classList.toggle("on", k === tcur);
         });
         tv.s.src = "teaser/" + it.seq + "_source.mp4";
-        tv.p.src = "teaser/" + it.seq + "_proxy.mp4";
         tv.o.src = "teaser/" + it.seq + "_ours.mp4";
-        [tv.s, tv.p, tv.o].forEach(function (x) {
+        [tv.s, tv.o].forEach(function (x) {
           x.load();
           var p = x.play();
           if (p && p.catch) p.catch(function () {});
         });
-        tv.p.style.visibility = "visible";
+        $("tload").className = "tload";
+        $("tloadmsg").textContent = "Loading 3D proxy…";
         $("thint").classList.remove("on");
         if (window.ProxyViewer)
           ProxyViewer.open($("tpv"), it.seq, {
             clock: function () {
-              return Math.floor(tv.o.currentTime * FPS + 0.001);
+              return Math.floor(tv.o.currentTime * (it.fps || FPS) + 0.001);
             },
             onReady: function () {
-              tv.p.style.visibility = "hidden";
-              tv.p.pause();
+              $("tload").className = "tload off";
               if (!thUsed) $("thint").classList.add("on");
             },
             onFail: function () {
-              tv.p.style.visibility = "visible";
+              $("tload").className = "tload fail";
+              $("tloadmsg").textContent = "3D proxy viewer unavailable in this browser";
               $("thint").classList.remove("on");
             },
           });
+        else {
+          $("tload").className = "tload fail";
+          $("tloadmsg").textContent = "3D proxy viewer unavailable in this browser";
+        }
       }
       setInterval(function () {
         if (Math.abs(tv.s.currentTime - tv.o.currentTime) > 0.1 && !tv.s.seeking) tv.s.currentTime = tv.o.currentTime;
