@@ -1410,6 +1410,35 @@
       .refs i {
         color: #555;
       }
+      .refs p {
+        margin: 4px 0;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: #6b7080;
+      }
+      .reflist {
+        margin: 0 0 6px;
+        padding: 0;
+        list-style: none;
+        counter-reset: ref;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: #6b7080;
+      }
+      .reflist li {
+        counter-increment: ref;
+        padding-left: 2.2em;
+        text-indent: -2.2em;
+      }
+      .reflist li::before {
+        content: "[" counter(ref) "] ";
+        display: inline-block;
+        width: 2.2em;
+        text-indent: 0;
+      }
+      .refs h2 {
+        margin-bottom: 8px;
+      }
       footer {
         border-top: 1px solid #e6e8ee;
         padding: 26px 20px 40px;
@@ -1687,6 +1716,19 @@
               </div>
             </div>
           </details>
+        </section>
+        <section class="card refs" id="references">
+          <h2 class="cmp">References</h2>
+          <ol class="reflist">
+            <li>J. Bai et al. ReCamMaster: Camera-Controlled Generative Rendering from A Single Video. ICCV 2025.</li>
+            <li>M. Yu et al. TrajectoryCrafter: Redirecting Camera Trajectory for Monocular Videos via Diffusion Models. ICCV 2025.</li>
+            <li>X. Ren et al. GEN3C: 3D-Informed World-Consistent Video Generation with Precise Camera Control. CVPR 2025.</li>
+            <li>T. Hu et al. EX-4D: EXtreme Viewpoint 4D Video Synthesis via Depth Watertight Mesh. arXiv:2506.05554, 2025.</li>
+            <li>K. H. Lin et al. Vista4D: Video Reshooting with 4D Point Clouds. CVPR 2026.</li>
+            <li>Y. Lan et al. Holo4D: Holistic 4D Reconstruction as Geometric Control for Video Diffusion. NeurIPS 2026.</li>
+            <li>J. Pont-Tuset et al. The 2017 DAVIS Challenge on Video Object Segmentation. CVPRW 2017.</li>
+            <li>Pexels. https://www.pexels.com</li>
+          </ol>
         </section>
         <section class="card" id="bibtex">
           <h2 class="cmp">BibTeX</h2>
